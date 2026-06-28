@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOGIN</title>
+    <style>
+        /* الديزاين الأنيق والموحد (الأزرق والأبيض) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            color: #1e3a8a; /* الأزرق الداكن الملكي */
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #2563eb; /* الأزرق الفاتح عند الكتابة */
+        }
+
+        button {
+            width: 100%;
+            background-color: #1e3a8a;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        #errorText {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h2>Login</h2>
+        
+        <div class="form-group">
+            <label for="usernameInput">Nom d'utilisateur :</label>
+            <input type="text" id="usernameInput" placeholder="Ex: admin ou etablissement">
+        </div>
+
+        <div class="form-group">
+            <label for="passwordInput">Mot de passe :</label>
+            <input type="password" id="passwordInput" placeholder="••••••••">
+        </div>
+
+        <button onclick="validerConnexion()">LOGIN</button>
+
+        <p id="errorText"></p>
+    </div>
+
+    <script>
+       function validerConnexion() {
+            // 1. كنجيبو داكشي لي كتبنا فالخانات
+            let user = document.getElementById("usernameInput").value.trim();
+            let pass = document.getElementById("passwordInput").value.trim();
+            let error = document.getElementById("errorText");
+
+            // 2. التأكد بلي الخانات ماشي خاوين
+            if(user === "" || pass === "") {
+                error.innerText = "Veuillez remplir tous les champs !";
+                error.style.color = "red";
+                return;
+            }
+
+            // 3. الاتصال بالباكند الحقيقي (Python)
+    fetch("http://127.0.0.1:5000/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: user,
+            password: pass
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            // يلا الحساب صحيح ف قاعدة البيانات
+            error.innerText = "Connexion réussie ! Redirection...";
+            error.style.color = "green";
+
+            // كنخزنو البيانات د هاد المؤسسة فالمتصفح باش نخدمو بيهم ف كاع الصفحات
+            localStorage.setItem("current_user_role", data.role);
+            localStorage.setItem("current_etablissement", data.etablissement_name);
+
+            // التوجيه الذكي على حساب الـ Role اللي جا من الـ Database
+            setTimeout(function() {
+                if (data.role === "admin") {
+                    window.location.href = "dashboard_admin.html";
+                } else {
+                    window.location.href = "SAISAIRE_REPAS.html"; // صفتو لصفحتك الحقيقية
+                }
+            }, 1000);
+
+        } else {
+            // يلا الباكند مالقاش هاد الحساب
+            error.innerText = "Nom d'utilisateur ou mot de passe incorrect !";
+            error.style.color = "red";
+        }
+    })
+    .catch(err => {
+        console.error("Erreur:", err);
+        error.innerText = "Impossible de se connecter au serveur backend !";
+        error.style.color = "red";
+    });
+}
+    </script>
+</body>
+</html>

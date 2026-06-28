@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saisie des Repas - Restauration</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f1f5f9; color: #1e293b; }
+        
+        header { background-color: #1e3a8a; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 22px; }
+        .header-buttons { display: flex; gap: 10px; }
+        .btn-nav { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; text-decoration: none; font-size: 14px; }
+        .btn-pwd { background-color: #f59e0b; color: white; }
+        .btn-logout { background-color: #ef4444; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; text-decoration: none; font-size: 14px; }
+
+        .container { max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .form-card { background: white; padding: 35px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2 { color: #1e3a8a; margin-bottom: 25px; text-align: center; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 16px; outline: none; }
+        .form-group input:focus { border-color: #2563eb; }
+        
+        .btn-submit { width: 100%; background-color: #1e3a8a; color: white; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-submit:hover { background-color: #1d4ed8; }
+        
+        #messageText { text-align: center; margin-top: 15px; font-weight: 600; }
+
+        /* الكادر الخاص بالميساج اللي غيطلع يلا فات دخل البيانات */
+        .already-submitted { background-color: #f8fafc; border: 2px dashed #cbd5e1; padding: 30px; border-radius: 8px; text-align: center; color: #64748b; font-size: 16px; display: none; }
+        .already-submitted h3 { color: #475569; margin-bottom: 10px; }
+
+        /* الـ Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; }
+        .modal-box { background: white; padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; }
+        .modal-box h3 { color: #1e3a8a; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="headerTitle">Restauration - Espace D'etablissement</h1>
+        <div class="header-buttons">
+            <button class="btn-nav btn-pwd" onclick="ouvrirModal()">🔑 Modifier Pwd</button>
+            <a href="LOGIN.html" class="btn-logout">Se déconnecter</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="form-card">
+            <div id="formContainer">
+                <h2>Saisie des Repas du Jour</h2>
+                <form onsubmit="simulerEnregistrement(event)">
+                    <div class="form-group">
+                        <label>Petit Déjeuner (Nombre) :</label>
+                        <input type="number" id="ptDej" min="0" required placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Déjeuner (Nombre) :</label>
+                        <input type="number" id="dejeuner" min="0" required placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Dîner (Nombre) :</label>
+                        <input type="number" id="diner" min="0" required placeholder="0">
+                    </div>
+                    <button type="submit" class="btn-submit">Enregistrer les données</button>
+                </form>
+            </div>
+
+            <div id="lockContainer" class="already-submitted">
+                <h3>🔒 Saisie Bloquée</h3>
+                <p>Vous avez déjà introduit les repas d'aujourd'hui (<span id="lockDate"></span>).</p>
+                <p style="margin-top: 10px; font-size: 14px;">صلاحية الإدخال مسموحة مرة واحدة كل 24 ساعة.</p>
+            </div>
+
+            <p id="messageText"></p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pwdModal">
+        <div class="modal-box">
+            <h3>Modifier le mot de passe</h3>
+            <div class="form-group">
+                <label>Nouveau mot de passe :</label>
+                <input type="password" id="newPwd" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Confirmer le mot de passe :</label>
+                <input type="password" id="confirmPwd" placeholder="••••••••">
+            </div>
+            <p id="modalMsg" style="text-align:center; margin-bottom:10px; font-weight:600;"></p>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn-nav" style="background-color: #94a3b8; color:white;" onclick="fermerModal()">Annuler</button>
+                <button class="btn-nav" style="background-color: #f59e0b; color:white;" onclick="simulerChangementPwd()">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+       // جلب البيانات الأساسية عند تحميل الصفحة من قاعدة البيانات
+let etabName = localStorage.getItem("current_etablissement") || "Établissement";
+let aujourdhui = new Date().toLocaleDateString('fr-FR');
+
+document.getElementById("headerTitle").innerText = "Restauration - " + etabName;
+
+// عند تحميل الصفحة، نتحقق من حالة البلوكاج من الباكند ديريكت
+window.onload = function() {
+    verifierBlocage();
+};
+
+function verifierBlocage() {
+    // كنصيفطو للباكند نسولوه واش هاد المؤسسة ديجا سيزات هاد النهار
+    fetch("http://127.0.0.1:5000/check_status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            etablissement_name: etabName,
+            date: aujourdhui
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "blocked") {
+            // يلا قال لينا الباكند مسجلة، كنبلوكيوا الفورمولير ونطلعوا القفل
+            document.getElementById("formContainer").style.display = "none";
+            document.getElementById("lockContainer").style.display = "block";
+            document.getElementById("lockDate").innerText = aujourdhui;
+        } else {
+            // يلا كانت مزال ماسيزاتش، كنفتحوا ليها الفورمولير عادي
+            document.getElementById("formContainer").style.display = "block";
+            document.getElementById("lockContainer").style.display = "none";
+        }
+    })
+    .catch(err => console.error("Erreur de vérification du statut:", err));
+}
+
+// دالة الحفظ الحقيقية ف قاعدة البيانات
+function simulerEnregistrement(event) {
+    event.preventDefault();
+    
+    let ptDej = document.getElementById("ptDej").value;
+    let dejeuner = document.getElementById("dejeuner").value;
+    let diner = document.getElementById("diner").value;
+    let msgText = document.getElementById("messageText");
+    
+    if(!ptDej || !dejeuner || !diner) {
+        alert("Veuillez remplir tous les champs !");
+        return;
+    }
+
+    // صيفط البيانات للباكند عبر الرابط /save_repas
+    fetch("http://127.0.0.1:5000/save_repas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            etablissement_name: etabName,
+            date: aujourdhui,
+            petit_dejeuner: parseInt(ptDej),
+            dejeuner: parseInt(dejeuner),
+            diner: parseInt(diner)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "success") {
+            msgText.innerText = "✓ Données enregistrées avec succès !";
+            msgText.style.color = "green";
+
+            // إخفاء الفورمولير وإظهار كادر المنع فالبلاصة بعد ثانية ونصف
+            setTimeout(function() {
+                msgText.innerText = "";
+                verifierBlocage(); // عاود تحقق باش يطلع القفل ديريكت
+            }, 1500);
+        } else if(data.status === "blocked") {
+            alert("❌ Déjà saisi aujourd'hui !");
+            verifierBlocage();
+        }
+    })
+    .catch(err => {
+        console.error("Erreur:", err);
+        alert("Erreur lors de l'enregistrement !");
+    });
+}
+
+// دالات الـ Modal (بقت ف طريقتها الزوينة والمنظمة)
+function ouvrirModal() { document.getElementById("pwdModal").style.display = "flex"; }
+function fermerModal() {
+    document.getElementById("pwdModal").style.display = "none";
+    document.getElementById("newPwd").value = ""; 
+    document.getElementById("confirmPwd").value = ""; 
+    document.getElementById("modalMsg").innerText = "";
+}
+function simulerChangementPwd() {
+    let nPwd = document.getElementById("newPwd").value;
+    let cPwd = document.getElementById("confirmPwd").value;
+    let mMsg = document.getElementById("modalMsg");
+
+    // تحقق أولاً واش الخانات خاويين
+    if (nPwd.trim() === "" || cPwd.trim() === "") {
+        mMsg.innerText = "Veuillez remplir tous les champs !";
+        mMsg.style.color = "red";
+        return;
+    }
+
+    if(nPwd !== cPwd) { 
+        mMsg.innerText = "Les mots de passe ne correspondent pas !"; 
+        mMsg.style.color = "red"; 
+    } else { 
+        // 🚀 هنا فين غيهضر مع الباكند (Python) باش يغير الباسورد بصح ف الـ Database
+        fetch("http://127.0.0.1:5000/change_password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                etablissement_name: etabName, // اسم المؤسسة لي داخلة دابا
+                new_password: nPwd.trim()
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success") {
+                mMsg.innerText = "✓ Mot de passe modifié avec succès !"; 
+                mMsg.style.color = "green"; 
+                setTimeout(fermerModal, 1500); 
+            }
+        })
+        .catch(err => {
+            console.error("Erreur:", err);
+            mMsg.innerText = "Erreur de connexion au serveur !";
+            mMsg.style.color = "red";
+        });
+    }
+}
+
+// دالة الـ Déconnexion الحقيقية والآمنة
+function deconnexion() {
+    localStorage.clear(); // مسح كاع بيانات الجلسة المؤقتة
+    window.location.href = "LOGIN.html";
+}
+    </script>
+</body>
+</html>

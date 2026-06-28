@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Restauration</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f1f5f9; color: #1e293b; }
+        
+        header { background-color: #1e3a8a; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 22px; }
+        .btn-logout { background-color: #ef4444; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; text-decoration: none; font-size: 14px; }
+        .btn-profile { background-color: #f59e0b; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; margin-right: 10px; transition: 0.2s; }
+        .btn-profile:hover { background-color: #d97706; }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .welcome-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        
+        h3.section-title { color: #1e3a8a; margin: 40px 0 20px 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+        .btn-add { background-color: #2563eb; color: white; padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px; display: inline-block; }
+
+        table { width: 100%; background: white; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        th, td { padding: 15px; text-align: left; }
+        th { background-color: #1e3a8a; color: white; font-weight: 600; }
+        tr { border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .btn-action { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; margin-right: 5px; }
+        .btn-reset { background-color: #f59e0b; color: white; }
+        .btn-delete { background-color: #ef4444; color: white; }
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .welcome-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        
+        h3.section-title { color: #1e3a8a; margin: 40px 0 20px 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+        .btn-add { background-color: #2563eb; color: white; padding: 12px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px; display: inline-block; }
+
+        table { width: 100%; background: white; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        th, td { padding: 15px; text-align: left; }
+        th { background-color: #1e3a8a; color: white; font-weight: 600; }
+        tr { border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .btn-action { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; margin-right: 5px; }
+        .btn-reset { background-color: #f59e0b; color: white; }
+        .btn-delete { background-color: #ef4444; color: white; }
+        
+        /* زر إلغاء القفل الأخضر */
+        .btn-unlock { background-color: #10b981; color: white; }
+        .btn-unlock:hover { background-color: #059669; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; }
+        .modal-box { background: white; padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #475569; }
+        .form-group input { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 6px; outline: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Restauration - Espace Admin</h1>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <button class="btn-profile" onclick="ouvrirModalAdmin()" style="margin-right: 0;">⚙ Mon Profil</button>
+            <a href="LOGIN.html" class="btn-logout">Se déconnecter</a>
+        </div>    
+    </header>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h2>Tableau de Bord Général</h2>
+            <p style="color: #64748b; margin-top: 5px;">Gérez les directions et contrôlez les accès aux formulaires.</p>
+        </div>
+
+        <h3 class="section-title">🏢 Gestion des Directions Régionales</h3>
+        <button class="btn-add" onclick="ouvrirModal()">+ Ajouter une Direction</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom d'etablissement</th>
+                    <th>Nom d'utilisateur</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr id="row-sale">
+                    <td>Direction </td>
+                    <td>sale</td>
+                    <td>
+                        <button class="btn-action btn-reset" onclick="simulerReset('Direction Salé')">🔄 Reset Pwd</button>
+                        <button class="btn-action btn-delete" onclick="simulerDelete('row-sale')">🗑 Supprimer</button>
+                    </td>
+                </tr>
+                <tr id="row-rabat">
+                    <td>Direction </td>
+                    <td>rabat</td>
+                    <td>
+                        <button class="btn-action btn-reset" onclick="simulerReset('Direction Rabat')">🔄 Reset Pwd</button>
+                        <button class="btn-action btn-delete" onclick="simulerDelete('row-rabat')">🗑 Supprimer</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3 class="section-title">📊 Suivi Journalier et Autorisations</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Etablissement</th>
+                    <th>Date de Saisie</th>
+                    <th>Petit Déjeuner</th>
+                    <th>Déjeuner</th>
+                    <th>Dîner</th>
+                    <th>Total</th>
+                    <th>Action Admin</th>
+                </tr>
+            </thead>
+            <tbody id="repasTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="modal-overlay" id="directionModal">
+        <div class="modal-box">
+            <h3>Créer un nouveau compte D'etablissement</h3>
+            <div class="form-group">
+                <label>Nom d'etablissement :</label>
+                <input type="text" id="dirName" placeholder="Ex: Direction Agadir">
+            </div>
+            <div class="form-group">
+                <label>Nom d'utilisateur :</label>
+                <input type="text" id="dirUsername" placeholder="Ex: agadir">
+            </div>
+            <div class="form-group">
+                <label>Mot de passe :</label>
+                <input type="password" id="dirPassword" placeholder="••••••••">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button class="btn-action" style="background-color: #94a3b8; color: white;" onclick="fermerModal()">Annuler</button>
+                <button class="btn-action" style="background-color: #2563eb; color: white;" onclick="simulerAjout()">Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      // دالة قراءة الوجبات والمؤسسات عند تحميل الصفحة
+window.onload = function() {
+    chargerEtablissements(); // دالة جديدة لزيادة قراءة المؤسسات من قاعدة البيانات
+    chargerTableauRepas();
+};
+// ⚙️ [جديد] دالات فتح وإغلاق المودال الخاص بتعديل حساب الأدمين
+function ouvrirModalAdmin() {
+    document.getElementById("adminProfileModal").style.display = "flex";
+    document.getElementById("adminMsg").innerText = ""; // مسح أي ميساج قديم
+}
+function fermerModalAdmin() {
+    document.getElementById("adminProfileModal").style.display = "none";
+}
+
+// ⚙️ [جديد] دالة الاتصال بالباكند لتغيير معلومات الأدمين بصح ف قاعدة البيانات
+function updateAdminProfil() {
+    let user = document.getElementById("adminNewUser").value;
+    let pwd = document.getElementById("adminNewPwd").value;
+    let msg = document.getElementById("adminMsg");
+
+    if(user.trim() === "" || pwd.trim() === "") {
+        msg.innerText = "⚠️ Veuillez remplir tous les champs !";
+        msg.style.color = "#ef4444";
+        return;
+    }
+
+    fetch("http://127.0.0.1:5000/update_admin_profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            new_username: user,
+            new_password: pwd
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "success") {
+            msg.innerText = "✓ Profil mis à jour avec succès !";
+            msg.style.color = "#10b981";
+            
+            // مسح الخانات وسد النافذة بعد ثانيتين
+            document.getElementById("adminNewUser").value = "";
+            document.getElementById("adminNewPwd").value = "";
+            setTimeout(fermerModalAdmin, 2000);
+        } else {
+            msg.innerText = "❌ Erreur: " + data.message;
+            msg.style.color = "#ef4444";
+        }
+    })
+    .catch(err => {
+        console.error("Erreur:", err);
+        msg.innerText = "❌ Impossible de se connecter au serveur backend !";
+        msg.style.color = "#ef4444";
+    });
+}
+// 1. دالة جلب المؤسسات الحقيقية وطباعتها ف الجدول الأول د الأدمين
+function chargerEtablissements() {
+    fetch("http://127.0.0.1:5000/get_etablissements")
+    .then(response => response.json())
+    .then(data => {
+        let tbody = document.getElementById("tableBody");
+        tbody.innerHTML = ""; // تخوية الجدول
+
+        data.forEach(etab => {
+            let row = `
+                <tr id="row-${etab.id}">
+                    <td><b>${etab.etablissement_name}</b></td>
+                    <td>${etab.username}</td>
+                    <td>
+                        <button class="btn-action btn-reset" onclick="simulerReset('${etab.etablissement_name}')">🔄 Reset Pwd</button>
+                        <button class="btn-action btn-delete" onclick="simulerDelete(${etab.id})">🗑 Supprimer</button>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    })
+    .catch(err => console.error("Erreur:", err));
+}
+
+// 2. دالة قراءة الوجبات وطباعتها مع زر الديبلوكاج (من قاعدة البيانات)
+function chargerTableauRepas() {
+    let tbody = document.getElementById("repasTableBody");
+    tbody.innerHTML = "";
+
+    fetch("http://127.0.0.1:5000/get_repas")
+    .then(response => response.json())
+    .then(data => {
+        if(data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8;">Aucun repas introduit pour le moment.</td></tr>`;
+            return;
+        }
+
+        data.forEach((repas) => {
+            let total = parseInt(repas.petit_dejeuner) + parseInt(repas.dejeuner) + parseInt(repas.diner);
+            let row = `
+                <tr>
+                    <td><b>${repas.etablissement}</b></td>
+                    <td>${repas.date}</td>
+                    <td>${repas.petit_dejeuner}</td>
+                    <td>${repas.dejeuner}</td>
+                    <td>${repas.diner}</td>
+                    <td><span style="color: #1e3a8a; font-weight: bold;">${total}</span></td>
+                    <td>
+                        <button class="btn-action btn-unlock" onclick="debloquerSaisie('${repas.etablissement}', '${repas.date}', ${repas.id})">🔓 Débloquer</button>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    })
+    .catch(err => console.error("Erreur:", err));
+}
+
+// 3. دالة إلغاء القفل (Débloquer) الحقيقية من الباكند
+function debloquerSaisie(etablissementName, dateSaisie, id) {
+    if(confirm(`Voulez-vous vraiment autoriser ${etablissementName} à ressaisir ses données pour le ${dateSaisie} ?`)) {
+        
+        fetch(`http://127.0.0.1:5000/unlock_repas/${id}`, {
+            method: "DELETE"
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success") {
+                chargerTableauRepas(); // إعادة تحديث الجدول لايف
+                alert("✓ La saisie a été débloquée ! L'établissement peut maintenant réintroduire ses données.");
+            }
+        })
+        .catch(err => alert("Erreur de connexion au serveur !"));
+    }
+}
+
+// 4. دالة إضافة مؤسسة حقيقية ف الباكند
+function simulerAjout() {
+    let name = document.getElementById("dirName").value.trim();
+    let username = document.getElementById("dirUsername").value.trim();
+    let password = document.getElementById("dirPassword").value.trim();
+
+    if(!name || !username || !password) { 
+        alert("Veuillez remplir tous les champs !"); 
+        return; 
+    }
+
+    fetch("http://127.0.0.1:5000/add_etablissement", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            etablissement_name: name,
+            username: username,
+            password: password
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "success") {
+            alert("✓ Établissement ajouté !"); 
+            fermerModal();
+            chargerEtablissements(); // تحديث جدول المؤسسات فالبلاصة باش تبان الجديدة
+        } else {
+            alert("❌ " + data.message);
+        }
+    })
+    .catch(err => alert("Erreur de connexion au serveur !"));
+}
+
+// 5. دالة حذف مؤسسة من الباكند وقاعدة البيانات
+function simulerDelete(id) { 
+    if(confirm("Voulez-vous vraiment supprimer cet établissement ?")) { 
+        fetch(`http://127.0.0.1:5000/delete_etablissement/${id}`, {
+            method: "DELETE"
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success") {
+                alert("✓ Établissement supprimé !");
+                chargerEtablissements(); // إعادة تحديث الجدول
+            }
+        })
+        .catch(err => alert("Erreur lors de la suppression !"));
+    } 
+}
+
+// دالات الـ Modal والـ Reset (بقت ف طريقتها الزوينة)
+function ouvrirModal() { document.getElementById("directionModal").style.display = "flex"; }
+function fermerModal() {
+    document.getElementById("directionModal").style.display = "none";
+    document.getElementById("dirName").value = ""; 
+    document.getElementById("dirUsername").value = ""; 
+    document.getElementById("dirPassword").value = "";
+}
+function simulerReset(name) { 
+    
+    if(confirm(`Voulez-vous vraiment réinitialiser le mot de passe de "${name}" ?`)) {
+        
+        // 🚀 الاتصال بالباكند لإرجاع الباسورد لـ 1234 بصح ف قاعدة البيانات
+        fetch("http://127.0.0.1:5000/reset_password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                etablissement_name: name
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success") {
+                // نفس الـ alert ديالك القديمة وزدنا عليها الميساج د الباكند
+                alert(`✓ Pwd réinitialisé de ${name} ! (Le mot de passe actuel est: '1234')`);
+            }
+        })
+        .catch(err => {
+            console.error("Erreur:", err);
+            alert("Erreur de connexion au serveur !");
+        });
+    }
+ }
+    </script>
+</body>
+</html>
+   
